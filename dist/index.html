@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" href="assets/nakshatra-192.png">
   <link rel="apple-touch-icon" href="assets/nakshatra-180.png">
   <title>Nakshatra (နက္ခတ်)</title>
-  <link rel="stylesheet" href="style.css?v=20261209-v1">
+  <link rel="stylesheet" href="style.css?v=20261218-v1">
   <link rel="stylesheet" href="star-information.css?v=janma-ordinal">
   <script type="module" src="app.js?v=20261209-v1"></script>
   <script>
@@ -40,32 +40,187 @@
       <button id="splash-enter-btn" type="button" class="splash-enter-btn">စတင်အသုံးပြုမည်</button>
     </div>
   </div>
+  <dialog id="app-password-dialog" class="app-pass-dialog" aria-labelledby="app-pass-title">
+    <form id="app-pass-form" class="app-pass-form" novalidate>
+      <h2 id="app-pass-title">စကားဝှက် (Password) ရိုက်ထည့်ပါ</h2>
+      <p class="app-pass-hint">အတွင်းစာမျက်နှာ ဝင်ရောက်အသုံးပြုရန် စကားဝှက် ထည့်သွင်းပါ။ တစ်ကြိမ်မှန်ကန်စွာ ထည့်သွင်းပြီးပါက ဤစက်တွင် နောက်တစ်ကြိမ် ထပ်မံထည့်ရန် မလိုအပ်ပါ။</p>
+      <div class="app-pass-input-wrap">
+        <input id="app-pass-input" type="password" autocomplete="current-password" placeholder="Password ရိုက်ထည့်ပါ" aria-label="စကားဝှက်" required>
+        <button id="app-pass-toggle" type="button" class="app-pass-toggle" aria-label="စကားဝှက်ပြရန်">ပြ</button>
+      </div>
+      <p id="app-pass-error" class="app-pass-error" role="alert" hidden></p>
+      <div class="app-pass-actions">
+        <button id="app-pass-cancel" type="button" class="app-pass-cancel">ပယ်ဖျက်မည်</button>
+        <button id="app-pass-submit" type="submit" class="app-pass-submit">ဝင်မည်</button>
+      </div>
+    </form>
+  </dialog>
   <script>
     (function () {
+      var AUTH_KEY = 'minastro-auth-unlocked-v1';
+      var AUTH_HASH = '9baa6552808c1781a5f0972029d2dad6d5ada90ac977368b9d316a02c7e48551';
+      var FALLBACK_HASH = '7592d320';
+      var FALLBACK_LEN = 12;
+
       var splash = document.getElementById('app-splash');
+      var dialog = document.getElementById('app-password-dialog');
+      var form = document.getElementById('app-pass-form');
+      var input = document.getElementById('app-pass-input');
+      var toggleBtn = document.getElementById('app-pass-toggle');
+      var errorEl = document.getElementById('app-pass-error');
+      var cancelBtn = document.getElementById('app-pass-cancel');
+      var btn = document.getElementById('splash-enter-btn');
       if (!splash) return;
-      var navEntry = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
-      var isReload = navEntry && navEntry.type === 'reload';
-      var shown = false;
-      try { shown = sessionStorage.getItem('minastro-splash-shown') === '1'; } catch (e) {}
-      if (shown && !isReload) {
-        splash.remove();
-        return;
-      }
-      try { sessionStorage.setItem('minastro-splash-shown', '1'); } catch (e) {}
-      document.body.classList.add('splash-open');
+
+      var isUnlocked = false;
+      try { isUnlocked = localStorage.getItem(AUTH_KEY) === AUTH_HASH; } catch (e) {}
+
+      var fnv1a = function (str) {
+        var h = 0x811c9dc5;
+        for (var i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 0x01000193);
+        }
+        return (h >>> 0).toString(16).padStart(8, '0');
+      };
+
+      var verifyPassword = function (val) {
+        if (window.crypto && window.crypto.subtle && typeof TextEncoder !== 'undefined') {
+          return window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(val)).then(function (buf) {
+            var bytes = new Uint8Array(buf);
+            var hex = '';
+            for (var i = 0; i < bytes.length; i++) {
+              hex += bytes[i].toString(16).padStart(2, '0');
+            }
+            return hex === AUTH_HASH;
+          }).catch(function () {
+            return val.length === FALLBACK_LEN && fnv1a(val) === FALLBACK_HASH;
+          });
+        }
+        return Promise.resolve(val.length === FALLBACK_LEN && fnv1a(val) === FALLBACK_HASH);
+      };
+
       var closed = false;
       var closeSplash = function () {
         if (closed) return;
         closed = true;
         splash.classList.add('is-hiding');
+        splash.classList.remove('is-locked');
         document.body.classList.remove('splash-open');
+        document.body.classList.remove('app-locked');
         setTimeout(function () { splash.remove(); }, 420);
       };
-      var timer = setTimeout(closeSplash, 3800);
-      var btn = document.getElementById('splash-enter-btn');
-      if (btn) btn.addEventListener('click', function (ev) { ev.stopPropagation(); clearTimeout(timer); closeSplash(); });
-      splash.addEventListener('click', function () { clearTimeout(timer); closeSplash(); });
+
+      if (isUnlocked) {
+        if (dialog) dialog.remove();
+        var navEntry = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+        var isReload = navEntry && navEntry.type === 'reload';
+        var shown = false;
+        try { shown = sessionStorage.getItem('minastro-splash-shown') === '1'; } catch (e) {}
+        if (shown && !isReload) {
+          splash.remove();
+          return;
+        }
+        try { sessionStorage.setItem('minastro-splash-shown', '1'); } catch (e) {}
+        document.body.classList.add('splash-open');
+        var timer = setTimeout(closeSplash, 3800);
+        if (btn) btn.addEventListener('click', function (ev) { ev.stopPropagation(); clearTimeout(timer); closeSplash(); });
+        splash.addEventListener('click', function () { clearTimeout(timer); closeSplash(); });
+        return;
+      }
+
+      document.body.classList.add('splash-open');
+      document.body.classList.add('app-locked');
+      splash.classList.add('is-locked');
+
+      var openDialog = function () {
+        if (!dialog) return;
+        if (errorEl) {
+          errorEl.textContent = '';
+          errorEl.hidden = true;
+        }
+        if (input) {
+          input.value = '';
+          input.type = 'password';
+        }
+        if (toggleBtn) toggleBtn.textContent = 'ပြ';
+        dialog.classList.remove('is-shake');
+        if (typeof dialog.showModal === 'function') {
+          if (!dialog.open) dialog.showModal();
+        } else {
+          dialog.setAttribute('open', '');
+        }
+        if (input) setTimeout(function () { input.focus(); }, 30);
+      };
+
+      var closeDialog = function () {
+        if (!dialog) return;
+        if (typeof dialog.close === 'function') {
+          if (dialog.open) dialog.close();
+        } else {
+          dialog.removeAttribute('open');
+        }
+      };
+
+      var showError = function (msg) {
+        if (errorEl) {
+          errorEl.textContent = msg;
+          errorEl.hidden = false;
+        }
+        if (dialog) {
+          dialog.classList.remove('is-shake');
+          void dialog.offsetWidth;
+          dialog.classList.add('is-shake');
+        }
+        if (input) {
+          input.focus();
+          input.select();
+        }
+      };
+
+      if (btn) {
+        btn.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          openDialog();
+        });
+      }
+
+      if (toggleBtn && input) {
+        toggleBtn.addEventListener('click', function () {
+          var showing = input.type === 'text';
+          input.type = showing ? 'password' : 'text';
+          toggleBtn.textContent = showing ? 'ပြ' : 'ဖွက်';
+          input.focus();
+        });
+      }
+
+      if (cancelBtn) {
+        cancelBtn.addEventListener('click', function () {
+          closeDialog();
+        });
+      }
+
+      if (form && input) {
+        form.addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var val = input.value || '';
+          if (!val) {
+            showError('Password ရိုက်ထည့်ပေးပါ။');
+            return;
+          }
+          verifyPassword(val).then(function (ok) {
+            if (ok) {
+              try { localStorage.setItem(AUTH_KEY, AUTH_HASH); } catch (e) {}
+              try { sessionStorage.setItem('minastro-splash-shown', '1'); } catch (e) {}
+              closeDialog();
+              if (dialog) dialog.remove();
+              closeSplash();
+            } else {
+              showError('Password မှားနေပါသည်။ ပြန်လည်စစ်ဆေးပြီး ရိုက်ထည့်ပါ။');
+            }
+          });
+        });
+      }
     })();
   </script>
   <header class="top"><div class="shell nav">

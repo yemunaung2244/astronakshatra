@@ -2670,6 +2670,133 @@ body.splash-open {
   .app-splash { transition: none; }
 }
 
+/* Password lock gate & dialog */
+body.app-locked header.top,
+body.app-locked main,
+body.app-locked #nadika-tabs {
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+.app-splash.is-locked {
+  cursor: default;
+}
+#app-password-dialog {
+  width: min(92vw, 380px);
+  padding: 22px 20px 20px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #ffffff;
+  color: var(--ink);
+  box-shadow: 0 22px 54px rgba(20, 46, 69, 0.24);
+  z-index: 10000;
+}
+#app-password-dialog::backdrop {
+  background: rgba(20, 46, 69, 0.45);
+  backdrop-filter: blur(4px);
+}
+.app-pass-form {
+  display: grid;
+  gap: 12px;
+}
+.app-pass-form h2 {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: var(--ink);
+  text-align: center;
+}
+.app-pass-hint {
+  margin: 0;
+  font-size: .86rem;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.65;
+}
+.app-pass-input-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+#app-pass-input {
+  min-height: 46px;
+  padding: 8px 12px;
+  border: 1px solid #9fcce8;
+  border-radius: 12px;
+  background: #f8fcff;
+  color: var(--ink);
+  font-size: 16px;
+}
+#app-pass-input:focus {
+  border-color: var(--sky-accent);
+  background: #ffffff;
+}
+.app-pass-toggle {
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid #b5d8ec;
+  border-radius: 12px;
+  background: #eaf6ff;
+  color: var(--sky-accent);
+  font-size: .86rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.app-pass-toggle:hover {
+  background: #d8eefc;
+}
+.app-pass-error {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #fff2f2;
+  border: 1px solid #f0b9b9;
+  color: #9e2222;
+  font-size: .84rem;
+  font-weight: 700;
+  text-align: center;
+}
+.app-pass-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 4px;
+}
+.app-pass-cancel,
+.app-pass-submit {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  font-size: .92rem;
+  font-weight: 750;
+}
+.app-pass-cancel {
+  border: 1px solid #c3dce9;
+  background: #f5fbff;
+  color: var(--muted);
+}
+.app-pass-cancel:hover {
+  background: #e8f4fc;
+}
+.app-pass-submit {
+  border: 1px solid #15547b;
+  background: linear-gradient(135deg, #15547b, #1d6f9e);
+  color: #ffffff;
+}
+.app-pass-submit:hover {
+  background: linear-gradient(135deg, #114566, #15547b);
+}
+#app-password-dialog.is-shake {
+  animation: pass-shake .32s ease;
+}
+@keyframes pass-shake {
+  0%, 100% { transform: translateX(0); }
+  22% { transform: translateX(-7px); }
+  48% { transform: translateX(7px); }
+  74% { transform: translateX(-4px); }
+}
+
 /* Nadika ruling planet items button & dialog */
 .nadika-ruler-btn {
   display: inline;

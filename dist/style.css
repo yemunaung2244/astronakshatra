@@ -2733,15 +2733,22 @@ body.app-locked #nadika-tabs {
   background: #ffffff;
 }
 .app-pass-toggle {
-  min-height: 46px;
-  padding: 0 14px;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: 1px solid #b5d8ec;
   border-radius: 12px;
   background: #eaf6ff;
   color: var(--sky-accent);
-  font-size: .86rem;
-  font-weight: 750;
-  white-space: nowrap;
+  flex: none;
+}
+.app-pass-toggle svg {
+  width: 22px;
+  height: 22px;
+  display: block;
 }
 .app-pass-toggle:hover {
   background: #d8eefc;

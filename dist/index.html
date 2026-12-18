@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" href="assets/nakshatra-192.png">
   <link rel="apple-touch-icon" href="assets/nakshatra-180.png">
   <title>Nakshatra (နက္ခတ်)</title>
-  <link rel="stylesheet" href="style.css?v=20261218-v1">
+  <link rel="stylesheet" href="style.css?v=20261218-v2">
   <link rel="stylesheet" href="star-information.css?v=janma-ordinal">
   <script type="module" src="app.js?v=20261209-v1"></script>
   <script>
@@ -46,7 +46,10 @@
       <p class="app-pass-hint">အတွင်းစာမျက်နှာ ဝင်ရောက်အသုံးပြုရန် စကားဝှက် ထည့်သွင်းပါ။ တစ်ကြိမ်မှန်ကန်စွာ ထည့်သွင်းပြီးပါက ဤစက်တွင် နောက်တစ်ကြိမ် ထပ်မံထည့်ရန် မလိုအပ်ပါ။</p>
       <div class="app-pass-input-wrap">
         <input id="app-pass-input" type="password" autocomplete="current-password" placeholder="Password ရိုက်ထည့်ပါ" aria-label="စကားဝှက်" required>
-        <button id="app-pass-toggle" type="button" class="app-pass-toggle" aria-label="စကားဝှက်ပြရန်">ပြ</button>
+        <button id="app-pass-toggle" type="button" class="app-pass-toggle" aria-label="စကားဝှက်ပြရန်" aria-pressed="false">
+          <svg class="icon-eye-open" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          <svg class="icon-eye-closed" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-6.5 0-10-7-10-7a21.8 21.8 0 0 1 5.06-5.94"/><path d="M9.9 4.24A10.94 10.94 0 0 1 12 5c6.5 0 10 7 10 7a21.8 21.8 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+        </button>
       </div>
       <p id="app-pass-error" class="app-pass-error" role="alert" hidden></p>
       <div class="app-pass-actions">
@@ -133,17 +136,26 @@
       document.body.classList.add('app-locked');
       splash.classList.add('is-locked');
 
+      var setPasswordVisible = function (visible) {
+        if (input) input.type = visible ? 'text' : 'password';
+        if (toggleBtn) {
+          toggleBtn.setAttribute('aria-pressed', visible ? 'true' : 'false');
+          toggleBtn.setAttribute('aria-label', visible ? 'စကားဝှက်ဖွက်ရန်' : 'စကားဝှက်ပြရန်');
+          var openIcon = toggleBtn.querySelector('.icon-eye-open');
+          var closedIcon = toggleBtn.querySelector('.icon-eye-closed');
+          if (openIcon) openIcon.hidden = visible;
+          if (closedIcon) closedIcon.hidden = !visible;
+        }
+      };
+
       var openDialog = function () {
         if (!dialog) return;
         if (errorEl) {
           errorEl.textContent = '';
           errorEl.hidden = true;
         }
-        if (input) {
-          input.value = '';
-          input.type = 'password';
-        }
-        if (toggleBtn) toggleBtn.textContent = 'ပြ';
+        if (input) input.value = '';
+        setPasswordVisible(false);
         dialog.classList.remove('is-shake');
         if (typeof dialog.showModal === 'function') {
           if (!dialog.open) dialog.showModal();
@@ -187,9 +199,7 @@
 
       if (toggleBtn && input) {
         toggleBtn.addEventListener('click', function () {
-          var showing = input.type === 'text';
-          input.type = showing ? 'password' : 'text';
-          toggleBtn.textContent = showing ? 'ပြ' : 'ဖွက်';
+          setPasswordVisible(input.type !== 'text');
           input.focus();
         });
       }
